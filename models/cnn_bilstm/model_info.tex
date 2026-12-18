@@ -1,0 +1,8 @@
+\section*{Model Summary: CNN-BiLSTM Landmark Encoder}
+\begin{itemize}
+    \item \textbf{Model Directory}: \texttt{cnn_bilstm}
+    \item \textbf{Task 1 (Translation)}: Cosine 1-NN retrieval over 64-frame embeddings from the Task 2 CNN-BiLSTM encoder.
+    \item \textbf{Task 2 (Recognition)}: Two Conv1D blocks, two BiLSTM layers, and a 1,498-class softmax head.
+    \item \textbf{Held-out Validation}: $S_{T1} = \mathbf{0.0595}$, $S_{T2} = \mathbf{0.0031}$, $S_{final} = \mathbf{0.0313}$; best epoch = 1.
+    \item \textbf{Submission}: \texttt{submission.csv} (174 test sequences)
+\end{itemize}
