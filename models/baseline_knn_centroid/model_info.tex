@@ -1,0 +1,9 @@
+\section*{Model Summary: Baseline k-NN \& Nearest-Centroid}
+\begin{itemize}
+    \item \textbf{Model Name}: \texttt{baseline\_knn\_centroid}
+    \item \textbf{Features}: Torso-normalized \texttt{pose} (33), \texttt{left\_hand} (21), and \texttt{right\_hand} (21) landmarks (centered on mid-shoulder, scaled by shoulder width), summarized via temporal mean, std, min, max, and first-order velocity (mean, std), L2-normalized.
+    \item \textbf{Task 1 (Translation)}: Cosine-similarity 1-Nearest-Neighbor phrase retrieval.
+    \item \textbf{Task 2 (Recognition)}: Cosine-similarity Nearest-Centroid classifier.
+    \item \textbf{Validation}: 5-Fold CV Overall Score (\texttt{metric.score}) = \textbf{0.0468}.
+    \item \textbf{Submission}: \texttt{submission.csv} (174 test sequences).
+\end{itemize}

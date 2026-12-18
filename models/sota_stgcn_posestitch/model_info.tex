@@ -1,0 +1,8 @@
+\section*{Model Summary: ST-GCN + MSTA + POSESTITCH-SLT}
+\begin{itemize}
+    \item \textbf{Model Directory}: \texttt{sota_stgcn_posestitch}
+    \item \textbf{Task 1 (Translation)}: Missing-keypoint interpolation + POSESTITCH PreLN-Squeezeformer + Beam(4) + MBR.
+    \item \textbf{Task 2 (Recognition)}: Missing-keypoint interpolation + ST-GCN + MSTA (k=3,5,7) + Cosine Prototypical Head + 5x TTA.
+    \item \textbf{5-Fold CV Scores}: $S_{T1} = \mathbf{0.0670}$, $S_{T2} = \mathbf{0.0049}$, $S_{final} = \mathbf{0.0359}$
+    \item \textbf{Submission}: \texttt{submission.csv} (174 test sequences)
+\end{itemize}

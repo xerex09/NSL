@@ -1,0 +1,8 @@
+\section*{Model Summary: SOTA Ensemble + MBR Consensus}
+\begin{itemize}
+    \item \textbf{Model Directory}: \texttt{sota_ensemble_mbr}
+    \item \textbf{Task 1 (Translation)}: Cross-task PreLN-Squeezeformer + Temporal-Pyramid k-NN + MBR consensus decoding.
+    \item \textbf{Task 2 (Recognition)}: 30-ep SSL + Hoyso1stPlaceNet + PreLN-Squeezeformer ensemble (0.65/0.35) with 5x TTA.
+    \item \textbf{5-Fold CV Scores}: $S_{T1} = \mathbf{0.0816}$, $S_{T2} = \mathbf{0.0858}$, $S_{final} = \mathbf{0.0837}$
+    \item \textbf{Submission}: \texttt{submission.csv} (174 test sequences)
+\end{itemize}

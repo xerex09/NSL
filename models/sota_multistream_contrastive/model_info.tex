@@ -1,0 +1,8 @@
+\section*{Model Summary: Multi-Stream SupCon (T2) \& Contrastive Pose-Text (T1)}
+\begin{itemize}
+    \item \textbf{Model Directory}: \texttt{sota_multistream_contrastive}
+    \item \textbf{Task 1 (Translation)}: CLIP-style Contrastive Pose-Text (InfoNCE) alignment for phrase retrieval.
+    \item \textbf{Task 2 (Recognition)}: Multi-Stream 1,008-ch Hoyso1stPlaceNet + Supervised Contrastive Loss (SupCon) + Cosine Head.
+    \item \textbf{5-Fold CV Scores}: $S_{T1} = \mathbf{0.0469}$, $S_{T2} = \mathbf{0.0363}$, $S_{final} = \mathbf{0.0416}$
+    \item \textbf{Submission}: \texttt{submission.csv} (174 test sequences)
+\end{itemize}

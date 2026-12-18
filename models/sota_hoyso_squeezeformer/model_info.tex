@@ -1,0 +1,8 @@
+\section*{Model Summary: SOTA: SSL+Hoyso1stPlaceNet (T2) \& PreLN-Squeezeformer (T1)}
+\begin{itemize}
+    \item \textbf{Model Directory}: \texttt{sota_hoyso_squeezeformer}
+    \item \textbf{Task 1 (Translation)}: PreLN-Squeezeformer encoder + 2-layer Transformer decoder (1,008-ch 126-kpt kinematics).
+    \item \textbf{Task 2 (Recognition)}: SSL Masked Pretraining + Hoyso1stPlaceNet (1D-CNN + ECA + Transformer + Cosine Head).
+    \item \textbf{5-Fold CV Scores}: $S_{T1} = \mathbf{0.0566}$, $S_{T2} = \mathbf{0.0862}$, $S_{final} = \mathbf{0.0714}$
+    \item \textbf{Submission}: \texttt{submission.csv} (174 test sequences)
+\end{itemize}

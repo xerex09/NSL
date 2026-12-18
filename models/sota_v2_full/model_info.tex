@@ -1,0 +1,8 @@
+\section*{Model Summary: SOTA v2: Coordinate-Augmented Multi-Seed Ensemble + Beam MBR}
+\begin{itemize}
+    \item \textbf{Model Directory}: \texttt{sota_v2_full}
+    \item \textbf{Task 1 (Translation)}: CoordAug (Flip+Affine+Resample) PreLN-Squeezeformer + Beam(4) + Pyramid k-NN + MBR.
+    \item \textbf{Task 2 (Recognition)}: 25-ep SSL + 2-seed Hoyso1stPlaceNet+PreLN-Squeezeformer ensemble + 5x TTA + 100\% retrain.
+    \item \textbf{5-Fold CV Scores}: $S_{T1} = \mathbf{0.0709}$, $S_{T2} = \mathbf{0.0799}$, $S_{final} = \mathbf{0.0754}$
+    \item \textbf{Submission}: \texttt{submission.csv} (174 test sequences)
+\end{itemize}

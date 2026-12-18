@@ -1,0 +1,336 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\definecolor{accent}{HTML}{1B365D}
+\definecolor{muted}{HTML}{555555}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=accent,
+    citecolor=accent,
+    urlcolor=accent
+}
+
+\title{\textbf{AiDA Impact Challenge 2026 (AiDA 2.0) -- NSL Research Track:}\\
+\large Finalist Technical Report Template}
+
+\author{
+    \textbf{Team Name (Member 1 \& Member 2)} \\
+    {Kaggle Team Handle / Finalist ID} \\
+    \texttt{member1@email.com, member2@email.com} \\
+    {Institution / Affiliation}
+}
+\date{Submission Date}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent\textcolor{muted}{\textit{Write a concise 150--250 word summary of your system for the AiDA Impact Challenge 2026 (AI Without Barriers Research Track -- Nepali Sign Language). State how your models process MediaPipe 3D body landmarks for both Task 1 (Translation to Devanagari text) and Task 2 (Isolated Sign Recognition), summarize the five distinct architectural variations you designed and submitted on Kaggle, report your best combined score ($S_{\text{final}}$) along with individual $S_{T1}$ and $S_{T2}$ scores, and highlight your key empirical findings.}}
+\end{abstract}
+
+\section*{Finalist Submission Guidelines \& Checklist (Remove Before Final Submission)}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Minimum Submissions:} Finalist duos must make at least \textbf{five (5) distinct valid submissions} on the official Kaggle competition platform.
+    \item \textbf{Five Architectural Variations:} Before submitting, you must design and evaluate at least \textbf{five distinct architectural variations} (e.g., different temporal backbones, spatial-temporal graph layers, sequence-to-sequence decoders, or multi-task vs.\ task-specific designs---not merely hyperparameter or seed tweaks).
+    \item \textbf{Dual-Task Evaluation:} Clearly report both Task 1 (Translation: BLEU-4, ROUGE-L, ChrF++) and Task 2 (Recognition: Accuracy, Macro F1) metrics using the official \texttt{metric.py} script so judges can evaluate each metric outcome.
+    \item \textbf{Methodology \& Discussion:} Thoroughly document your landmark preprocessing, architectural evolution, ablations, error analysis, and what worked vs.\ what failed.
+    \item \textbf{NDA Compliance:} All team members remain bound by the AiDA Impact Challenge 2026 Research Track Non-Disclosure Agreement (\texttt{NDA.pdf}). Do not include raw dataset files or unauthorized external redistributions.
+\end{itemize}
+
+\section{Competition Results and Kaggle Submission Summary}
+
+\noindent\textbf{Kaggle Team Name:} Insert Kaggle Team Name \\
+\textbf{Team Members (Duo):} Member 1 Name, Member 2 Name \\
+\textbf{Code Repository / Kaggle Notebook:} \url{https://github.com/your-username/aida2-nsl-finalist}
+
+\medskip
+\noindent Table~\ref{tab:submissions} logs all valid Kaggle submissions mapped to their corresponding architectural variations. The public leaderboard evaluates approximately 30\% of \texttt{test.csv}, while final standings are determined on the remaining 70\% private split.
+
+\begin{table}[h!]
+\centering
+\caption{Official Kaggle submission log for AiDA 2.0 (minimum 5 distinct architectural variations required).}
+\label{tab:submissions}
+\begin{tabularx}{\textwidth}{c l X c c c}
+\toprule
+\textbf{Sub.} & \textbf{Variant} & \textbf{Architectural Description} & \textbf{Val $S_{\text{final}}$} & \textbf{Public LB} & \textbf{Selected?} \\
+\midrule
+1 & Variant A & Baseline architecture (e.g., BiGRU / 1D-CNN) & 0.0000 & 0.0000 & No \\
+2 & Variant B & Architectural variation 2 & 0.0000 & 0.0000 & No \\
+3 & Variant C & Architectural variation 3 & 0.0000 & 0.0000 & No \\
+4 & Variant D & Architectural variation 4 & 0.0000 & 0.0000 & Yes \\
+5 & Variant E & Final architectural variation & 0.0000 & 0.0000 & Yes \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Total Valid Submissions:} Insert Count ($\ge 5$) \hfill \textbf{Date Recorded:} DD Month YYYY
+
+\medskip
+\noindent\textcolor{muted}{\textit{Confirm compliance: e.g., ``Our duo completed at least five distinct valid Kaggle submissions corresponding to five unique architectural variations, and selected our top two submissions for final private-leaderboard scoring.''}}
+
+\section{Introduction and Problem Description}
+
+\noindent\textcolor{muted}{\textit{Introduce the AiDA Impact Challenge 2026 (AI Without Barriers Research Track) hosted by Prateek Innovations. Explain the challenge of understanding Nepali Sign Language (NSL) solely from MediaPipe 3D body landmarks (without RGB video or audio) across two distinct tasks: continuous sign translation (T1) and isolated sign recognition (T2). State the research questions you investigated across your five architectural variations.}}
+
+\subsection{Task Specification and Evaluation Metrics}
+\noindent Every sequence in \texttt{test.csv} belongs to either Task 1 (\texttt{translation}) or Task 2 (\texttt{recognition}), as summarized in Table~\ref{tab:task_spec}. The combined competition score $S_{\text{final}} \in [0, 1]$ (higher is better) is computed by the official \texttt{metric.py} script as:
+\begin{equation}
+    S_{\text{final}} = 0.5 \times S_{T1} + 0.5 \times S_{T2}
+\end{equation}
+where:
+\begin{align}
+    S_{T1} &= 0.4 \times \text{BLEU-4} + 0.3 \times \text{ROUGE-L} + 0.3 \times \text{ChrF++} \\
+    S_{T2} &= 0.4 \times \text{Accuracy} + 0.6 \times \text{Macro F1}
+\end{align}
+Task 1 is evaluated on Devanagari text after Unicode (NFC) and whitespace normalization (never lowercased or transliterated; references have no final punctuation). Task 2 predictions count only if they match a label in \texttt{sign\_to\_prediction\_index\_map.json} exactly.
+
+\begin{table}[h!]
+\centering
+\caption{AiDA 2.0 NSL Challenge task specifications and evaluation metrics.}
+\label{tab:task_spec}
+\begin{tabularx}{\textwidth}{l X X X}
+\toprule
+\textbf{Task} & \textbf{Input} & \textbf{Output} & \textbf{Scoring Formula} \\
+\midrule
+T1: Translation & Signed phrase or sentence (3D landmarks) & Nepali text in Devanagari (UTF-8, NFC) & $0.4\,\text{BLEU-4} + 0.3\,\text{ROUGE-L} + 0.3\,\text{ChrF++}$ \\
+T2: Recognition & Single isolated sign (3D landmarks) & Exact label from \texttt{sign\_to\_prediction\_index\_map.json} & $0.4\,\text{Accuracy} + 0.6\,\text{Macro F1}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Data Analysis and Preprocessing}
+
+\subsection{Dataset Structure and Validation Splits}
+\noindent Each sequence is stored as a \texttt{.npz} file in \texttt{landmark\_files/} containing four MediaPipe 3D landmark arrays per frame $F$: \texttt{pose} $(F, 33, 4)$, \texttt{left\_hand} $(F, 21, 3)$, \texttt{right\_hand} $(F, 21, 3)$, and \texttt{face} $(F, 468, 3)$, where blocks of zeros indicate undetected body parts.
+
+\medskip
+\noindent\textcolor{muted}{\textit{Describe how you constructed your local validation split from \texttt{train\_t1.csv} and \texttt{train\_t2.csv} (e.g., GroupKFold by \texttt{participant\_id} to test signer-independent generalization, or stratified splits) and how you verified zero leakage.}}
+
+\begin{table}[h!]
+\centering
+\caption{Dataset statistics for Task 1 and Task 2.}
+\label{tab:data_stats}
+\begin{tabularx}{\textwidth}{l c c c X}
+\toprule
+\textbf{Dataset File} & \textbf{Sequences} & \textbf{Participants} & \textbf{Median Frames} & \textbf{Key Property (Vocab / Classes)} \\
+\midrule
+\texttt{train\_t1.csv} & -- & -- & -- & Unique phrases / Devanagari tokens \\
+\texttt{train\_t2.csv} & -- & -- & -- & Number of sign classes / class imbalance \\
+\texttt{test.csv} & -- & -- & -- & Split between T1 and T2 sequences \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Exploratory Data Analysis That Informed Design}
+\noindent\textcolor{muted}{\textit{Report concrete findings from your EDA---such as frame length distributions, missing-landmark (zero-block) rates for hands vs.\ face, signer (\texttt{participant\_id}) variability, rare sign classes in T2, or phrase length distributions in T1---and explain how each finding guided your preprocessing and model design.}}
+
+\subsection{Landmark Preprocessing, Normalization, and Augmentation}
+\noindent\textcolor{muted}{\textit{Detail how you processed the 543 total landmarks per frame: which subsets you selected (e.g., pose + hands + key face landmarks), how you handled zero-blocks (interpolation, masking, or imputation), spatial normalization (e.g., shoulder-centered scaling), temporal resampling/padding, velocity/acceleration features, and data augmentations (e.g., temporal speed perturbation, spatial jitter, mirroring).}}
+
+\section{Methodology and Architectural Evolution}
+
+\noindent\textcolor{muted}{\textit{Present your overall modeling strategy (e.g., shared multi-task backbone vs.\ separate specialized models for T1 and T2) and systematically document all five distinct architectural variations developed prior to your five Kaggle submissions.}}
+
+\subsection{Architectural Comparison Overview}
+\noindent Table~\ref{tab:arch_comparison} summarizes the five distinct architectural variations across both tasks.
+
+\begin{table}[h!]
+\centering
+\caption{Overview of the five distinct architectural variations.}
+\label{tab:arch_comparison}
+\begin{tabularx}{\textwidth}{l X X X X X}
+\toprule
+\textbf{Property} & \textbf{Variant A} & \textbf{Variant B} & \textbf{Variant C} & \textbf{Variant D} & \textbf{Variant E} \\
+\midrule
+Spatial Encoder & -- & -- & -- & -- & -- \\
+Temporal Backbone & -- & -- & -- & -- & -- \\
+T1 Decoder / Head & -- & -- & -- & -- & -- \\
+T2 Classifier Head & -- & -- & -- & -- & -- \\
+Parameters (M) & -- & -- & -- & -- & -- \\
+Val $S_{\text{final}}$ & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Variant A: Baseline Architecture}
+\noindent\textcolor{muted}{\textit{Describe your baseline architecture (e.g., MLP landmark projection + BiLSTM/BiGRU or 1D-CNN), how it handles T1 translation and T2 recognition, and its baseline strengths and limitations.}}
+
+\subsection{Variant B: Second Architectural Variation}
+\noindent\textcolor{muted}{\textit{Explain the structural change introduced over Variant A (e.g., Spatial-Temporal Graph Convolutional Network or Transformer encoder), the hypothesis tested, and its impact on $S_{T1}$ and $S_{T2}$.}}
+
+\subsection{Variant C: Third Architectural Variation}
+\noindent\textcolor{muted}{\textit{Describe the third distinct architecture (e.g., Conformer blocks, multi-stream hand/pose/face fusion, or CTC + Attention hybrid decoder for T1), and how it addressed weaknesses in Variants A and B.}}
+
+\subsection{Variant D: Fourth Architectural Variation}
+\noindent\textcolor{muted}{\textit{Describe the fourth architectural variation (e.g., cross-attention between landmark modalities, Devanagari subword tokenization with a Transformer decoder, or metric-aligned loss functions).}}
+
+\subsection{Variant E: Fifth Architectural Variation}
+\noindent\textcolor{muted}{\textit{Describe your fifth architectural variation (or final refined architecture), explaining why it achieved the strongest overall balance across T1 and T2 metrics.}}
+
+\subsection{What Was Tried and What Failed}
+\noindent\textcolor{muted}{\textit{Document at least two architectural ideas, landmark representations, or training strategies that failed or degraded performance, backed by local \texttt{metric.py} scores and your diagnosis of why they failed.}}
+
+\section{Experiments and Implementation Details}
+
+\subsection{Compute Environment and Training Protocol}
+\noindent\textcolor{muted}{\textit{Specify hardware (Kaggle GPUs or local hardware), deep learning framework, optimizer, learning rate schedule, batch size, precision, regularization, decoding strategy for T1 (greedy vs.\ beam search), and training time per variant.}}
+
+\begin{table}[h!]
+\centering
+\caption{Training hyperparameters across the five architectural variations.}
+\label{tab:hyperparams}
+\begin{tabularx}{\textwidth}{l X X X X X}
+\toprule
+\textbf{Setting} & \textbf{Variant A} & \textbf{Variant B} & \textbf{Variant C} & \textbf{Variant D} & \textbf{Variant E} \\
+\midrule
+Optimizer & -- & -- & -- & -- & -- \\
+Peak LR \& Schedule & -- & -- & -- & -- & -- \\
+Batch Size & -- & -- & -- & -- & -- \\
+Max Frames ($F$) & -- & -- & -- & -- & -- \\
+Epochs / Early Stop & -- & -- & -- & -- & -- \\
+T1 Decoding Strategy & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Local Validation with \texttt{metric.py} and Leaderboard Alignment}
+\noindent\textcolor{muted}{\textit{Explain how closely your local validation scores (computed with the official \texttt{metric.py}) tracked the Kaggle public leaderboard (30\% split), and note any discrepancies between T1 and T2 generalization.}}
+
+\subsection{Ablations and Controlled Comparisons}
+\noindent Table~\ref{tab:ablations} isolates the impact of individual design choices on $S_{T1}$, $S_{T2}$, and $S_{\text{final}}$.
+
+\begin{table}[h!]
+\centering
+\caption{Controlled ablation studies evaluated locally with \texttt{metric.py}.}
+\label{tab:ablations}
+\begin{tabularx}{\textwidth}{l X c c c}
+\toprule
+\textbf{Factor Tested} & \textbf{Controlled Change} & \textbf{$\Delta S_{T1}$} & \textbf{$\Delta S_{T2}$} & \textbf{$\Delta S_{\text{final}}$} \\
+\midrule
+Landmark subset & Pose+Hands $\rightarrow$ + Face & +0.000 & +0.000 & +0.000 \\
+Augmentation & None $\rightarrow$ Temporal + Spatial & +0.000 & +0.000 & +0.000 \\
+T1 Decoding & Greedy $\rightarrow$ Beam search & +0.000 & -- & +0.000 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Detailed Per-Metric Results}
+
+\noindent To allow judges to evaluate each metric outcome independently, Table~\ref{tab:detailed_metrics} reports every component metric for Task 1 (BLEU-4, ROUGE-L, ChrF++, $S_{T1}$) and Task 2 (Accuracy, Macro F1, $S_{T2}$) alongside the combined validation score $S_{\text{final}}$ and Kaggle Public LB score.
+
+\begin{table}[h!]
+\centering
+\caption{Per-metric validation breakdown (via \texttt{metric.py}) and Kaggle Public LB scores across all five architectural variations.}
+\label{tab:detailed_metrics}
+\small
+\begin{tabularx}{\textwidth}{l c c c c c c c c c}
+\toprule
+ & \multicolumn{4}{c}{\textbf{Task 1: Translation}} & \multicolumn{3}{c}{\textbf{Task 2: Recognition}} & \multicolumn{2}{c}{\textbf{Overall}} \\
+\cmidrule(lr){2-5} \cmidrule(lr){6-8} \cmidrule(lr){9-10}
+\textbf{Variant} & \textbf{BLEU-4} & \textbf{ROUGE-L} & \textbf{ChrF++} & \textbf{$S_{T1}$} & \textbf{Acc.} & \textbf{Macro F1} & \textbf{$S_{T2}$} & \textbf{Val $S_{\text{final}}$} & \textbf{Public LB} \\
+\midrule
+Variant A & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 \\
+Variant B & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 \\
+Variant C & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 \\
+Variant D & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 \\
+Variant E & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\framebox{\parbox{0.85\textwidth}{\centering\vspace{1.1cm}\textcolor{muted}{\textit{Insert Figure: Validation $S_{T1}$, $S_{T2}$, and $S_{\text{final}}$ learning curves across Variants A--E}}\vspace{1.1cm}}}
+\caption{Training dynamics and dual-task validation performance across the five architectural variations.}
+\label{fig:results}
+\end{figure}
+
+\section{Error Analysis and Discussion}
+
+\subsection{Task-Wise Failure Modes}
+\noindent\textcolor{muted}{\textit{Analyze concrete failure cases for both T1 (e.g., Devanagari word-order errors, hallucinated suffixes, or dropped signs on long phrases) and T2 (e.g., visually similar signs, rare classes hurting Macro F1, or sequences with missing hand landmarks). Summarize in Table~\ref{tab:errors}.}}
+
+\begin{table}[h!]
+\centering
+\caption{Primary failure modes observed in Task 1 (Translation) and Task 2 (Recognition).}
+\label{tab:errors}
+\begin{tabularx}{\textwidth}{l l X X}
+\toprule
+\textbf{Task} & \textbf{Failure Mode} & \textbf{Quantitative Evidence} & \textbf{Likely Root Cause} \\
+\midrule
+T1 & Long-phrase truncation & Lower BLEU-4 on sequences $> F$ frames & Fixed temporal window / attention decay \\
+T1 & Devanagari morphology & High ChrF++ but lower BLEU-4 & Inflectional / whitespace variations \\
+T2 & Rare sign classes & Low Macro F1 relative to Accuracy & Class imbalance in \texttt{train\_t2.csv} \\
+T1/T2 & Occluded hands & Error spike when zero-block rate $> 30\%$ & MediaPipe detection dropouts \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Discussion of Methodology and Metric Trade-offs}
+\noindent\textcolor{muted}{\textit{Critically discuss how each sub-metric behaves (e.g., why ChrF++ captures Devanagari character-level similarity better than BLEU-4, or why Macro F1 penalizes rare-sign mistakes more heavily than Accuracy). Reflect on real-world assistive technology deployment (latency, signer independence, and robustness).}}
+
+\subsection{Limitations and Future Work}
+\noindent\textcolor{muted}{\textit{Outline the key limitations of your system and concrete next steps (e.g., signer-invariant pretraining, non-manual facial expression modeling, or language-model rescoring for Devanagari).}}
+
+\section{Conclusion}
+
+\noindent\textcolor{muted}{\textit{Summarize your end-to-end engineering journey across the five architectural variations and Kaggle submissions, highlighting the top methodological lessons that drove improvements in $S_{T1}$, $S_{T2}$, and $S_{\text{final}}$.}}
+
+\section*{LLM Usage and Integrity Declaration}
+
+\noindent\textit{Completing this declaration is mandatory for all AiDA 2.0 finalists.}
+
+\medskip
+\noindent\textbf{Q1. Which Large Language Model(s), if any, did you use while completing the challenge or writing this report?} \\
+\noindent\textbf{Answer:} None / Specify model names and vendors.
+
+\medskip
+\noindent\textbf{Q2. For each activity below, indicate Yes or No and briefly state the purpose.}
+
+\begin{table}[h!]
+\centering
+\begin{tabularx}{\textwidth}{l c X}
+\toprule
+\textbf{Activity} & \textbf{Used LLM? (Yes/No)} & \textbf{Purpose (if Yes)} \\
+\midrule
+Understanding concepts / literature & -- & -- \\
+High-level brainstorming / ideation & -- & -- \\
+Debugging auxiliary / plotting code & -- & -- \\
+Grammar / editing of report text & -- & -- \\
+Designing the 5 architectural variations & -- & -- \\
+Writing core training / inference code & -- & -- \\
+Analysis of results / conclusions & -- & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Q3. Duo Contribution Summary:} \\
+\noindent\textcolor{muted}{\textit{In 8--12 sentences, describe your duo's original engineering, architectural decisions across the five variants, experiments, and key lessons learned from failed attempts.}}
+
+\begin{thebibliography}{9}
+\bibitem{ref1}
+A. Author and B. Author, ``Title of sign language recognition or translation paper,'' in \textit{Proceedings of the Conference}, pp. 1--10, Year.
+
+\bibitem{ref2}
+C. Author, ``MediaPipe: A framework for building perception pipelines,'' \textit{arXiv preprint}, Year.
+\end{thebibliography}
+
+\appendix
+\section{Extended Data Analysis and Supplementary Results}
+\noindent\textcolor{muted}{\textit{Use this appendix for additional EDA plots (frame length histograms, missing-landmark heatmaps), per-sign F1 breakdowns, or qualitative Devanagari translation examples.}}
+
+\end{document}
