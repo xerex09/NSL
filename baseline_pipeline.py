@@ -28,9 +28,9 @@ _spec.loader.exec_module(metric)
 def extract_sequence_features(npz_path: Path) -> np.ndarray:
     """Extract a fixed-length, torso-normalized feature vector from an .npz file."""
     with np.load(npz_path) as d:
-        pose = d["pose"][:, :, :3].astype(np.float32)       # (T, 33, 3)
-        lh = d["left_hand"].astype(np.float32)              # (T, 21, 3)
-        rh = d["right_hand"].astype(np.float32)             # (T, 21, 3)
+        pose = d["pose"][:, :, :3].astype(np.float32)  # (T, 33, 3)
+        lh = d["left_hand"].astype(np.float32)  # (T, 21, 3)
+        rh = d["right_hand"].astype(np.float32)  # (T, 21, 3)
 
     # Concatenate pose + left_hand + right_hand -> (T, 75, 3)
     kpts = np.concatenate([pose, lh, rh], axis=1)
@@ -70,14 +70,18 @@ def build_feature_matrix(df: pd.DataFrame, data_dir: Path) -> np.ndarray:
     return np.vstack([extract_sequence_features(data_dir / p) for p in df["path"]])
 
 
-def predict_nearest_neighbor(X_train: np.ndarray, y_train: np.ndarray, X_query: np.ndarray) -> list[str]:
+def predict_nearest_neighbor(
+    X_train: np.ndarray, y_train: np.ndarray, X_query: np.ndarray
+) -> list[str]:
     """Cosine-similarity 1-NN prediction (rows of X are L2-normalized)."""
     sims = X_query @ X_train.T
     best_idx = np.argmax(sims, axis=1)
     return y_train[best_idx].tolist()
 
 
-def predict_nearest_centroid(X_train: np.ndarray, y_train: np.ndarray, X_query: np.ndarray) -> list[str]:
+def predict_nearest_centroid(
+    X_train: np.ndarray, y_train: np.ndarray, X_query: np.ndarray
+) -> list[str]:
     """Cosine-similarity nearest-centroid prediction for few-shot recognition."""
     classes = np.unique(y_train)
     centroids = []
@@ -91,8 +95,13 @@ def predict_nearest_centroid(X_train: np.ndarray, y_train: np.ndarray, X_query: 
     return classes[best_idx].tolist()
 
 
-def evaluate_cv(train_t1: pd.DataFrame, X_t1: np.ndarray,
-                train_t2: pd.DataFrame, X_t2: np.ndarray, n_folds: int = 5) -> None:
+def evaluate_cv(
+    train_t1: pd.DataFrame,
+    X_t1: np.ndarray,
+    train_t2: pd.DataFrame,
+    X_t2: np.ndarray,
+    n_folds: int = 5,
+) -> None:
     """Run simple K-fold CV and score with official metric.score."""
     rng = np.random.default_rng(42)
     idx1 = rng.permutation(len(train_t1))
@@ -114,15 +123,45 @@ def evaluate_cv(train_t1: pd.DataFrame, X_t1: np.ndarray,
             X_t2[tr2], train_t2["sign"].to_numpy()[tr2], X_t2[val2]
         )
 
-    truth = pd.concat([
-        pd.DataFrame({"sequence_id": train_t1["sequence_id"], "task_type": "translation", "prediction": train_t1["phrase"]}),
-        pd.DataFrame({"sequence_id": train_t2["sequence_id"], "task_type": "recognition", "prediction": train_t2["sign"]}),
-    ], ignore_index=True)
+    truth = pd.concat(
+        [
+            pd.DataFrame(
+                {
+                    "sequence_id": train_t1["sequence_id"],
+                    "task_type": "translation",
+                    "prediction": train_t1["phrase"],
+                }
+            ),
+            pd.DataFrame(
+                {
+                    "sequence_id": train_t2["sequence_id"],
+                    "task_type": "recognition",
+                    "prediction": train_t2["sign"],
+                }
+            ),
+        ],
+        ignore_index=True,
+    )
 
-    sub = pd.concat([
-        pd.DataFrame({"sequence_id": train_t1["sequence_id"], "task_type": "translation", "prediction": preds_t1}),
-        pd.DataFrame({"sequence_id": train_t2["sequence_id"], "task_type": "recognition", "prediction": preds_t2}),
-    ], ignore_index=True)
+    sub = pd.concat(
+        [
+            pd.DataFrame(
+                {
+                    "sequence_id": train_t1["sequence_id"],
+                    "task_type": "translation",
+                    "prediction": preds_t1,
+                }
+            ),
+            pd.DataFrame(
+                {
+                    "sequence_id": train_t2["sequence_id"],
+                    "task_type": "recognition",
+                    "prediction": preds_t2,
+                }
+            ),
+        ],
+        ignore_index=True,
+    )
 
     cv_score = metric.score(truth, sub, "sequence_id")
     print(f"5-Fold CV Overall Score (metric.score): {cv_score:.4f}")
@@ -154,11 +193,13 @@ def main() -> None:
             X_t2, train_t2["sign"].to_numpy(), X_test[t2_mask]
         )
 
-    submission = pd.DataFrame({
-        "sequence_id": test_df["sequence_id"],
-        "task_type": test_df["task_type"],
-        "prediction": test_preds,
-    })
+    submission = pd.DataFrame(
+        {
+            "sequence_id": test_df["sequence_id"],
+            "task_type": test_df["task_type"],
+            "prediction": test_preds,
+        }
+    )
     submission.to_csv(OUTPUT_PATH, index=False)
     print(f"Saved {OUTPUT_PATH} ({len(submission)} rows).")
 
