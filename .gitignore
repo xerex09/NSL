@@ -229,3 +229,6 @@ camera-angle-final-public
 .DS_Store
 .skill
 settings.json
+experiments
+experiments_data_transformation
+trimmed-final-public
