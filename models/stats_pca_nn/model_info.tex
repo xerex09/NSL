@@ -1,0 +1,10 @@
+\section*{Model Summary: Statistical Features + PCA + Neural Network (4-Word T1 / 1-Word T2)}
+\begin{itemize}
+    \item \textbf{Model Directory}: \texttt{stats\_pca\_nn}
+    \item \textbf{Base Representation}: \texttt{final-public} + face-based 3D re-alignment + hand-sign trimming + dual-view unit bone directions (\texttt{xy} + \texttt{palm}) + global and 4-segment statistics + exact SVD PCA.
+    \item \textbf{Task 1 (Translation)}: 4-slot BiGRU + Residual MLP trained to predict 4 Devanagari words (+ BoW auxiliary loss); best validation strategy: \texttt{base\_csls}.
+    \item \textbf{Task 2 (Recognition)}: Residual MLP + L2-normalized Cosine Classifier head (1,498 classes); best validation strategy: \texttt{base\_csls}.
+    \item \textbf{Hold-out Clean Scores}: $S_{T1} = \mathbf{0.1474}$, $S_{T2} = \mathbf{0.1432}$, $S_{final} = \mathbf{0.1453}$
+    \item \textbf{Hold-out Shifted+Realigned Scores}: $S_{T1} = \mathbf{0.1480}$, $S_{T2} = \mathbf{0.1432}$, $S_{final} = \mathbf{0.1456}$
+    \item \textbf{Submission}: \texttt{submission.csv} (174 test sequences)
+\end{itemize}
